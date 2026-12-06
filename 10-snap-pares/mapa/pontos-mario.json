@@ -1,5 +1,5 @@
 {
- "descricao": "Pontos de controlo marcados pelo Mário no Illustrator (camada «Pontos P2» de malha-geometrica-mosaico.ai, 12 out. 2026), convertidos para cm do mapa (docs/calibracao/pontos-p2.mjs no oceano-trabalho). Lista curta por ponto de visão. Ordem (pedido do Mário, 16 out.): do topo do mapa (o mais longe do P2) para perto; em cada fila, da esquerda para a direita (do mais longe para o mais perto, vistos do P2). «antigo»: o número na camada do .ai e na imagem da entrada 57 do DDB.",
+ "descricao": "Pontos de controlo marcados pelo Mário no Illustrator (camada «Pontos P2» de malha-geometrica-mosaico.ai, 12 out. 2026), convertidos para cm do mapa (docs/calibracao/pontos-p2.mjs no oceano-trabalho). Lista curta por ponto de visão. Ordem (pedido do Mário, 16 out.): do topo do mapa (o mais longe do P2) para perto; em cada fila, da esquerda para a direita (do mais longe para o mais perto, vistos do P2). «antigo»: o número na camada do .ai e na imagem da entrada 58 do DDB.",
  "P2": [
   { "n": 1, "antigo": 6, "x": 59.82, "y": 17.37, "onde": "linha esquerda, ponta de cima do mosaico" },
   { "n": 2, "antigo": 5, "x": 59.18, "y": 244.81, "onde": "linha esquerda, canto de baixo do painel de cima" },

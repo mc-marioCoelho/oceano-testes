@@ -13,7 +13,7 @@
 | 5 | Em baixo estavam Noto e Euro… mas o tempo levou-os. | os cantos perdidos |
 | 6 | Um só naufrágio podia afundar uma fortuna. Por isso pusemos os ventos aos pés do grande Oceano, para que soprassem sempre a nosso favor. | Oceano |
 
-**Fontes:** Lancha 2008 (Zéfiro jovem da primavera; «o vento do norte é de temer!»); IRCP 35 (o nome); Colls et al. 1977 (a família dos Víbios e o mar); a narrativa, entrada 32 (o amuleto contra o naufrágio).
+**Fontes:** Lancha 2008 (Zéfiro jovem da primavera; «o vento do norte é de temer!»); IRCP 35 (o nome); Colls et al. 1977 (a família dos Víbios e o mar); a narrativa, entrada 33 (o amuleto contra o naufrágio).
 
 **Para rever (Mário):**
 - O tom serve?
