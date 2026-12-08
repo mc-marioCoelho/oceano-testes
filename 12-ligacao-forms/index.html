@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teste 12 · Ligação ao Forms</title>
+<style>
+  body { font: 17px/1.45 system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 16px; color: #1c1c1c; background: #fff; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.1rem; }
+  label { display: block; margin: 14px 0 4px; font-weight: 600; }
+  select, input, textarea, button { font: inherit; width: 100%; box-sizing: border-box; padding: 10px; }
+  button { margin-top: 18px; background: #14506e; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  button.sec { background: #666; }
+  .aviso { background: #fff3c4; padding: 8px 10px; border-radius: 6px; }
+  .erro { color: #a00000; font-weight: 600; }
+  code { word-break: break-all; background: #eee; padding: 2px 4px; }
+  details { margin-top: 28px; border-top: 1px solid #ccc; padding-top: 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<p class="aviso">PÁGINA DE TESTE. Não recolhe dados do estudo.</p>
+<h1>Visita ao mosaico do deus Oceano</h1>
+<p>Código desta visita: <code id="codigo"></code><br>
+Percurso: <code id="percurso"></code> · Turma ou grupo: <code id="turma"></code></p>
+
+<section id="antes">
+  <h2>1. Antes da visita</h2>
+  <form id="partida">
+    <label for="ano">Ano de escolaridade (obrigatório)</label>
+    <select id="ano" required>
+      <option value="">Escolhe…</option>
+      <option value="5">5.º ano</option><option value="6">6.º ano</option><option value="7">7.º ano</option>
+      <option value="8">8.º ano</option><option value="9">9.º ano</option><option value="10">10.º ano</option>
+      <option value="11">11.º ano</option><option value="12">12.º ano</option>
+      <option value="sup">Ensino superior</option><option value="adulto">Outro adulto</option>
+    </select>
+    <label for="idade">Idade</label>
+    <select id="idade"><option value="">Sem resposta</option><option value="ate10">10 anos ou menos</option><option value="11a17">11 a 17</option><option value="18mais">18 ou mais</option></select>
+    <label for="visitas">Já tinhas visitado este museu?</label>
+    <select id="visitas"><option value="">Sem resposta</option><option value="0">Nunca</option><option value="1">Uma vez</option><option value="2mais">Mais de uma vez</option></select>
+    <label for="telemovel">À-vontade com o telemóvel (1 = nenhum, 5 = muito)</label>
+    <select id="telemovel"><option value="">Sem resposta</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+    <label for="conhec">O que já sabes sobre este mosaico e os romanos? (1 = nada, 5 = muito)</label>
+    <select id="conhec"><option value="">Sem resposta</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+    <label for="modelo">Marca do telemóvel</label>
+    <select id="modelo"><option value="">Sem resposta</option><option>Apple</option><option>Samsung</option><option>Xiaomi</option><option>Google</option><option>Outra</option></select>
+    <button type="submit">Começar a visita</button>
+  </form>
+</section>
+
+<section id="visita" hidden>
+  <h2>2. Visita</h2>
+  <p>Aqui entram a narrativa e a realidade aumentada. Podes fechar a página e voltar: o código mantém-se.</p>
+  <button id="terminar">Terminei a visita</button>
+</section>
+
+<section id="fim" hidden>
+  <h2>3. Questionário</h2>
+  <p>Versão: <strong id="versao"></strong></p>
+  <p id="erro" class="erro" hidden></p>
+  <a id="abrir" target="_blank" rel="noopener" hidden><button type="button">Abrir o questionário</button></a>
+  <p>Dados que seguem para o formulário:<br><code id="dados"></code></p>
+  <p>Endereço montado:<br><code id="endereco"></code></p>
+</section>
+
+<details id="config">
+  <summary>Investigador: ligações do Forms</summary>
+  <p>Cola a ligação pré-preenchida de cada formulário, criada com os valores <code>ZZCODIGO</code>, <code>ZZTURMA</code>, <code>ZZDADOS</code>, percurso <code>K</code> e câmara <code>S</code>. Fica guardada só neste aparelho.</p>
+  <label for="modeloA">Versão 5.º–6.º ano</label><textarea id="modeloA" rows="3"></textarea>
+  <label for="modeloB">Versão 7.º ano em diante</label><textarea id="modeloB" rows="3"></textarea>
+  <button id="guardar" type="button">Guardar ligações</button>
+  <button id="nova" type="button" class="sec">Nova visita (apaga o código)</button>
+</details>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const CHAVE_VISITA = "teste12-visita";
+const CHAVE_LIGACOES = "teste12-ligacoes";
+
+// O telemóvel guarda a visita para o código sobreviver se a página fechar.
+function ler(chave) { try { return JSON.parse(localStorage.getItem(chave)); } catch { return null; } }
+function gravar(chave, valor) { try { localStorage.setItem(chave, JSON.stringify(valor)); } catch {} }
+
+// Código de sessão: data e hora de entrada + 4 caracteres ao acaso (sem 0, O, 1, I).
+function criarCodigo() {
+  const d = new Date(), n = v => String(v).padStart(2, "0");
+  const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const sorte = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => letras[b % letras.length]).join("");
+  return `${d.getFullYear()}${n(d.getMonth() + 1)}${n(d.getDate())}-${n(d.getHours())}${n(d.getMinutes())}-${sorte}`;
+}
+
+// O cartão do sorteio (QR) traz o percurso e a turma no endereço: ?p=P&t=T01
+const parametros = new URLSearchParams(location.search);
+let visita = ler(CHAVE_VISITA);
+if (!visita) {
+  const p = (parametros.get("p") || "").toUpperCase();
+  visita = {
+    codigo: criarCodigo(),
+    percurso: ["K", "M", "P"].includes(p) ? p : "K",
+    turma: (parametros.get("t") || "SEM-TURMA").replace(/[^\w-]/g, "").slice(0, 20),
+    fase: "antes",
+    partida: {}
+  };
+  gravar(CHAVE_VISITA, visita);
+}
+
+// Troca os marcadores da ligação-modelo pelos valores desta visita.
+function montarEndereco(modelo, valores) {
+  const [base, resto] = modelo.trim().split("?");
+  if (!resto) throw new Error("A ligação não parece ser pré-preenchida.");
+  const encontrados = new Set();
+  const partes = resto.split("&").map(parte => {
+    const i = parte.indexOf("=");
+    if (i < 0) return parte;
+    const nome = parte.slice(0, i);
+    if (nome === "id") return parte;
+    const texto = decodeURIComponent(parte.slice(i + 1).replace(/\+/g, " "));
+    const aspas = texto.length > 1 && texto.startsWith('"') && texto.endsWith('"');
+    const marcador = aspas ? texto.slice(1, -1) : texto;
+    if (!Object.hasOwn(valores, marcador)) return parte;
+    encontrados.add(marcador);
+    const novo = aspas ? `"${valores[marcador]}"` : valores[marcador];
+    return `${nome}=${encodeURIComponent(novo)}`;
+  });
+  const faltam = Object.keys(valores).filter(m => !encontrados.has(m));
+  return { endereco: `${base}?${partes.join("&")}`, faltam };
+}
+
+function mostrar() {
+  $("codigo").textContent = visita.codigo;
+  $("percurso").textContent = visita.percurso;
+  $("turma").textContent = visita.turma;
+  for (const fase of ["antes", "visita", "fim"]) $(fase).hidden = visita.fase !== fase;
+  if (visita.fase === "fim") prepararQuestionario();
+}
+
+function prepararQuestionario() {
+  const q = visita.partida;
+  const nova = q.ano === "5" || q.ano === "6";
+  const dados = ["ano", "idade", "visitas", "telemovel", "conhec", "modelo"]
+    .map(c => `${c}=${q[c] || "sr"}`).join(";");
+  $("versao").textContent = nova ? "5.º–6.º ano" : "7.º ano em diante";
+  $("dados").textContent = dados;
+  const ligacoes = ler(CHAVE_LIGACOES) || {};
+  const modelo = nova ? ligacoes.A : ligacoes.B;
+  $("erro").hidden = true; $("abrir").hidden = true; $("endereco").textContent = "";
+  try {
+    if (!modelo) throw new Error("Falta colar a ligação desta versão (em baixo, em Investigador).");
+    const valores = {
+      ZZCODIGO: visita.codigo, ZZTURMA: visita.turma, ZZDADOS: dados,
+      K: visita.percurso, S: visita.percurso === "P" ? "S" : "N"
+    };
+    const { endereco, faltam } = montarEndereco(modelo, valores);
+    $("endereco").textContent = endereco;
+    $("abrir").href = endereco; $("abrir").hidden = false;
+    if (faltam.length) throw new Error("Marcadores não encontrados na ligação: " + faltam.join(", "));
+  } catch (e) {
+    $("erro").textContent = e.message; $("erro").hidden = false;
+  }
+}
+
+$("partida").addEventListener("submit", ev => {
+  ev.preventDefault();
+  for (const c of ["ano", "idade", "visitas", "telemovel", "conhec", "modelo"]) visita.partida[c] = $(c).value;
+  visita.fase = "visita"; gravar(CHAVE_VISITA, visita); mostrar();
+});
+$("terminar").addEventListener("click", () => { visita.fase = "fim"; gravar(CHAVE_VISITA, visita); mostrar(); });
+$("guardar").addEventListener("click", () => {
+  gravar(CHAVE_LIGACOES, { A: $("modeloA").value.trim(), B: $("modeloB").value.trim() });
+  mostrar();
+});
+$("nova").addEventListener("click", () => { try { localStorage.removeItem(CHAVE_VISITA); } catch {} location.reload(); });
+
+const guardadas = ler(CHAVE_LIGACOES) || {};
+$("modeloA").value = guardadas.A || ""; $("modeloB").value = guardadas.B || "";
+mostrar();
+</script>
+</body>
+</html>
